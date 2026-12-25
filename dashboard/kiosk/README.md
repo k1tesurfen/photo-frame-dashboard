@@ -175,6 +175,19 @@ adb shell wm density 160      # undo: adb shell wm density reset
 
 Android's own menus get smaller too. The setting survives a reboot.
 
+## Text size
+
+To make the dashboard's text larger without changing its icons or layout, save a WebView text zoom
+in percent (50 to 300; default 100):
+
+```sh
+adb shell am start -n com.wesbos.homehq/.MainActivity --ei text_zoom 130   # undo: --ei text_zoom 100
+```
+
+The value is kept across restarts. Android's own font size setting (`font_scale`) is not enough on
+every frame: WebView 106 on an Android 6 PF1007L ignored it. Long labels can be cut off at larger
+sizes, so check every page after changing it.
+
 ## Frames without Home or Back buttons
 
 Some frame firmware omits Android's navigation bar. The two-finger gesture only

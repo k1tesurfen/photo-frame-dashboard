@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
   static final String PREF_URL = "url";
   static final String PREF_MENU_BUTTON = "menu_button";
   static final String PREF_BOOTANIM_EXIT = "bootanim_exit";
+  static final String PREF_TEXT_ZOOM = "text_zoom";
   static final long EXIT_HOLD_MS = 1500;
   static final int CANCEL_POINTER_IDS = 10; // touch ids 0-9
   static final long RETRY_MS = 5000;
@@ -323,6 +324,7 @@ public class MainActivity extends Activity {
     menuPosition.setMargins(dp(12), dp(12), dp(12), dp(12));
     root.addView(menuButton, menuPosition);
     applyMenuButtonFlag(getIntent());
+    applyTextZoom(getIntent());
     setContentView(root);
 
     String url = urlFrom(getIntent());
@@ -373,6 +375,7 @@ public class MainActivity extends Activity {
     applyHomeFlag(intent);
     applyBootFlag(intent);
     applyMenuButtonFlag(intent);
+    applyTextZoom(intent);
     applyBootanimFlag(intent);
     String url = urlFrom(intent);
     if (url != null) {
@@ -817,6 +820,22 @@ public class MainActivity extends Activity {
     boolean debug = intent != null && intent.getBooleanExtra("debug", false);
     WebView.setWebContentsDebuggingEnabled(debug);
     Log.i(TAG, "WebView remote debugging " + (debug ? "ON" : "off"));
+  }
+
+  /**
+   * Saved WebView text size in percent (50-300, default 100). Enlarges text only, not icons or
+   * layout. WebView ignores Android's font_scale on some frames (Android 6, WebView 106).
+   */
+  private void applyTextZoom(Intent intent) {
+    if (intent != null && intent.hasExtra(PREF_TEXT_ZOOM)) {
+      int z = intent.getIntExtra(PREF_TEXT_ZOOM, 100);
+      if (z < 50 || z > 300) {
+        Log.w(TAG, "text_zoom " + z + " out of range 50-300, ignored");
+      } else {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(PREF_TEXT_ZOOM, z).apply();
+      }
+    }
+    web.getSettings().setTextZoom(getSharedPreferences(PREFS, MODE_PRIVATE).getInt(PREF_TEXT_ZOOM, 100));
   }
 
   /** A saved opt-in for panels where the two-finger gesture is unreliable. */
