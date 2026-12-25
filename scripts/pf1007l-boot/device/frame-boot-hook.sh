@@ -18,4 +18,5 @@ if [ "$WIFI_DEFER" = 1 ] && [ -n "$WIFI_DRIVER" ] && [ -e "$WIFI_DRIVER" ]; then
 fi
 $B/sh $B/frame-wifidefer.sh &
 $B/sh $B/frame-timesync.sh &
+[ -n "$SCREEN_OFF" ] && $B/sh $B/frame-screen.sh &
 exec $B/sh $B/frame-fixmac.sh

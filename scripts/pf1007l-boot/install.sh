@@ -27,7 +27,7 @@ DEV_TMP=/data/local/tmp/frame-boot
 DEV_CONF=/data/local/frame-boot.conf
 HOOK_LINE='exec /system/bin/sh /system/bin/frame-boot-hook.sh'
 OLD_HOOK_LINE='exec /system/bin/sh /system/bin/frame-fixmac.sh'   # from PR #6
-SCRIPTS=(frame-boot-hook.sh frame-fixmac.sh frame-powerfix.sh frame-timesync.sh frame-wifidefer.sh frame-firewall.sh)
+SCRIPTS=(frame-boot-hook.sh frame-fixmac.sh frame-powerfix.sh frame-timesync.sh frame-wifidefer.sh frame-firewall.sh frame-screen.sh)
 
 EXPECT_DEVICE=astar-m86_8723cs
 EXPECT_RELEASE=6.0.1
@@ -213,7 +213,7 @@ cmd_verify() {
   ok "address: $(sh_dev 'ip -4 addr show wlan0' | grep -o 'inet [0-9./]*' || echo none)"
   ok "clock: $(sh_dev date)"
   ok "focus: $(sh_dev 'dumpsys window' | grep -o 'mCurrentFocus=[^ ]* [^ ]* [^}]*' | head -1)"
-  sh_dev 'logcat -d -v time -s frame-powerfix frame-wifidefer frame-timesync frame-fixmac' |
+  sh_dev 'logcat -d -v time -s frame-powerfix frame-wifidefer frame-timesync frame-fixmac frame-screen' |
     grep -v '^-' | sed 's/^/    /'
 }
 
@@ -236,7 +236,7 @@ fi
 for s in ${SCRIPTS[*]}; do rm -f \$B/\$s; done
 sync
 mount -o remount,ro /system || echo "    note: /system stays read-write until the next reboot"
-rm -f $DEV_CONF /data/local/frame-lasttime /data/local/frame-nowifi /data/local/frame-empty.ko /data/local/frame-ntpreq /data/local/frame-ntpresp
+rm -f $DEV_CONF /data/local/frame-lasttime /data/local/frame-nowifi /data/local/frame-empty.ko /data/local/frame-ntpreq /data/local/frame-ntpresp /data/local/frame-fwerr
 echo "    ok: removed. Reboot the frame."
 EOF
 }

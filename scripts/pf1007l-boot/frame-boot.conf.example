@@ -47,6 +47,14 @@ FIREWALL_DNS=
 # server the frame cannot reach: every DNS lookup then waits 5-10 s for it first.
 IGNORE_IPV6_RA=0
 
+# Night mode: turn the screen off at SCREEN_OFF (24 h, HH:MM, frame time zone), as if the power
+# button were pressed; the button turns it back on. Optional SCREEN_ON: also turn it on then, and
+# between the two a screen woken by the button goes off again after SCREEN_IDLE minutes without a
+# touch (default 5). The CPU and Wi-Fi stay awake. Empty SCREEN_OFF: no night mode.
+SCREEN_OFF=
+SCREEN_ON=
+SCREEN_IDLE=5
+
 # The kiosk activity. If the "Select a Home app" chooser is showing at boot, this activity is
 # started instead. Empty: do nothing.
 KIOSK=com.wesbos.homehq/.MainActivity

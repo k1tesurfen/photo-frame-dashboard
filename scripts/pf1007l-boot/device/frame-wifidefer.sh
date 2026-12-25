@@ -11,6 +11,10 @@
 # /data/local/frame-nowifi keeps Wi-Fi off for debugging.
 CONF=/data/local/frame-boot.conf
 [ -r $CONF ] && . $CONF
+# netd changes the same tables at this point of boot. Without -w an iptables call fails at once
+# while netd holds the xtables lock; the firewall was "not applied" on 3 boots in a row (PF1007L).
+iptables() { /system/bin/iptables -w "$@"; }
+ip6tables() { /system/bin/ip6tables -w "$@"; }
 t=0
 until [ "$(getprop sys.boot_completed)" = 1 ] || [ $t -ge 120 ]; do
     sleep 1
@@ -40,11 +44,12 @@ fi
 if [ "$FIREWALL" = 1 ] && [ ! -e /data/local/frame-nofirewall ]; then
     if [ -r /system/bin/frame-firewall.sh ]; then
         . /system/bin/frame-firewall.sh
-        if frame_firewall; then
-            frame_firewall_monitor &
-        else
-            log -t frame-wifidefer "FIREWALL not applied; Wi-Fi startup continues, use router isolation"
+        # Not /data/local/tmp: the shell user can write there, and this runs as root.
+        if ! frame_firewall 2> /data/local/frame-fwerr; then
+            log -t frame-wifidefer "FIREWALL not applied ($(head -n 1 /data/local/frame-fwerr)); retrying every 60 s, Wi-Fi startup continues"
         fi
+        # Also after a failure: the monitor sees the missing rules and retries every minute.
+        frame_firewall_monitor &
     else
         log -t frame-wifidefer "FIREWALL helper missing; no protection applied"
     fi
